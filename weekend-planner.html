@@ -8,13 +8,13 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>My Rhythm</title>
-  <link rel="icon" href="favicon.svg?v=202612090640" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="favicon.svg?v=202612090640" />
+  <link rel="icon" href="favicon.svg?v=202612090650" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="favicon.svg?v=202612090650" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&family=Manrope:wght@300;500;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-  <link rel="stylesheet" href="weekend-planner.css?v=202612090640">
+  <link rel="stylesheet" href="weekend-planner.css?v=202612090650">
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -40,6 +40,33 @@
       </div>
     </div>
     <p class="welcome-scroll">Scroll to begin</p>
+  </section>
+
+  <section class="holiday-egg" id="holidayEgg" aria-hidden="true" aria-label="Holiday movie surprise">
+    <div class="holiday-egg-card" role="dialog" aria-modal="true" aria-labelledby="holidayEggTitle">
+      <button class="holiday-egg-close" id="holidayEggClose" type="button" aria-label="Close holiday surprise">×</button>
+      <p class="holiday-egg-kicker">SECRET HOLIDAY REEL UNLOCKED</p>
+      <h2 id="holidayEggTitle">A little <em>movie-night magic.</em></h2>
+      <div class="holiday-film-grid">
+        <article>
+          <span>01 · HOME ALONE</span>
+          <p>Tonight's mission: protect one cozy evening from overplanning.</p>
+        </article>
+        <article>
+          <span>02 · ELF</span>
+          <p>Add extra cheer to your next study break. A snack helps.</p>
+        </article>
+        <article>
+          <span>03 · THE POLAR EXPRESS</span>
+          <p>Next stop: one small win, then a warm drink and rest.</p>
+        </article>
+        <article>
+          <span>04 · THE GRINCH</span>
+          <p>Even the busiest day has room to give someone a little joy.</p>
+        </article>
+      </div>
+      <p class="holiday-egg-footnote">Type SANTA again whenever you need a little festive reset.</p>
+    </div>
   </section>
 
   <header class="topbar">
@@ -158,6 +185,7 @@
     <section class="rules-section">
       <p class="eyebrow" id="rulesLabel">WEEKEND <span>RULES</span></p>
       <div class="rules-grid" id="rulesGrid"></div>
+      <p class="holiday-egg-hint">Psst... type SANTA on your keyboard for a secret holiday movie reel.</p>
     </section>
   </main>
 
@@ -351,7 +379,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js?v=202612090640"></script>
-  <script src="weekend-planner.js?v=202612090640"></script>
+  <script src="firebase-config.js?v=202612090650"></script>
+  <script src="weekend-planner.js?v=202612090650"></script>
 </body>
 </html>

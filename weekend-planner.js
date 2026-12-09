@@ -541,6 +541,50 @@ document.querySelectorAll("a, button").forEach((element) => {
   element.addEventListener("mouseleave", () => cursor.classList.remove("active"));
 });
 
+const holidayEgg = document.querySelector("#holidayEgg");
+let holidayEggPreviousFocus = null;
+let holidayKeyBuffer = "";
+
+function openHolidayEgg() {
+  if (holidayEgg.classList.contains("open")) return;
+
+  holidayEggPreviousFocus = document.activeElement;
+  holidayEgg.classList.add("open");
+  holidayEgg.setAttribute("aria-hidden", "false");
+  document.querySelector("#holidayEggClose").focus();
+}
+
+function closeHolidayEgg() {
+  holidayEgg.classList.remove("open");
+  holidayEgg.setAttribute("aria-hidden", "true");
+  if (holidayEggPreviousFocus instanceof HTMLElement && holidayEggPreviousFocus !== document.body) {
+    holidayEggPreviousFocus.focus();
+  }
+}
+
+document.querySelector("#holidayEggClose")?.addEventListener("click", closeHolidayEgg);
+holidayEgg.addEventListener("click", (event) => {
+  if (event.target === holidayEgg) closeHolidayEgg();
+});
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && holidayEgg.classList.contains("open")) {
+    closeHolidayEgg();
+    return;
+  }
+  if (holidayEgg.classList.contains("open")) return;
+  if (activeEventTheme?.id !== "christmas") return;
+
+  const target = event.target;
+  if (target instanceof HTMLElement && (target.isContentEditable || target.matches("input, textarea, select"))) {
+    holidayKeyBuffer = "";
+    return;
+  }
+  if (event.key.length !== 1 || !/^[a-z]$/i.test(event.key)) return;
+
+  holidayKeyBuffer = `${holidayKeyBuffer}${event.key.toUpperCase()}`.slice(-5);
+  if (holidayKeyBuffer === "SANTA") openHolidayEgg();
+});
+
 function storageKey(day, index) {
   const planDay = activeProfile?.schoolDays
     ? weekdayNames[selectedCalendarDate.getDay()]

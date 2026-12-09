@@ -138,6 +138,118 @@ body.theme-christmas h3::after {
   vertical-align: super;
   text-shadow: 0 0 12px rgba(255,255,255,.85);
 }
+body.theme-christmas .welcome-content h1,
+body.theme-christmas .hero-copy h1,
+body.theme-christmas .schedule-heading h2 {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+body.theme-christmas .welcome-content h1::before,
+body.theme-christmas .hero-copy h1::before,
+body.theme-christmas .schedule-heading h2::before {
+  content: "";
+  position: absolute;
+  inset: -.2em -.16em;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid rgba(243,202,112,.16);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 8% 0%, #ff697d 0 2px, transparent 5px),
+    radial-gradient(circle at 31% 0%, #f3ca70 0 2px, transparent 5px),
+    radial-gradient(circle at 58% 0%, #73d6a4 0 2px, transparent 5px),
+    radial-gradient(circle at 87% 0%, #ff697d 0 2px, transparent 5px),
+    radial-gradient(circle at 8% 100%, #73d6a4 0 2px, transparent 5px),
+    radial-gradient(circle at 36% 100%, #ff697d 0 2px, transparent 5px),
+    radial-gradient(circle at 64% 100%, #f3ca70 0 2px, transparent 5px),
+    radial-gradient(circle at 92% 100%, #73d6a4 0 2px, transparent 5px);
+  filter: drop-shadow(0 0 8px rgba(243,202,112,.18));
+  animation: christmasLights 3.2s ease-in-out infinite alternate;
+}
+body.theme-christmas .cursor {
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(255,244,214,.88);
+  background: rgba(7,23,15,.42);
+  box-shadow: 0 0 10px rgba(183,239,209,.58), 0 0 22px rgba(255,105,125,.3);
+}
+body.theme-christmas .cursor::after {
+  content: "❄";
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  color: var(--mint);
+  font-size: 15px;
+  line-height: 1;
+  box-shadow: 0 0 10px rgba(255,255,255,.65);
+}
+body.theme-christmas .cursor.active {
+  width: 34px;
+  height: 34px;
+  border-color: var(--gold);
+  background: rgba(243,202,112,.12);
+  box-shadow: 0 0 0 3px rgba(243,202,112,.08), 0 0 20px rgba(243,202,112,.55);
+}
+.holiday-egg-hint {
+  display: none;
+  margin: 30px 0 0;
+  color: rgba(238,234,221,.4);
+  text-align: center;
+  font: 8px "DM Mono", monospace;
+  letter-spacing: .08em;
+}
+body.theme-christmas .holiday-egg-hint { display: block; }
+.holiday-egg {
+  position: fixed;
+  inset: 0;
+  z-index: 230;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(4,12,8,.78);
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .25s ease, visibility .25s ease;
+}
+.holiday-egg.open { opacity: 1; visibility: visible; }
+.holiday-egg-card {
+  position: relative;
+  width: min(620px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: clamp(26px, 5vw, 42px);
+  border: 1px solid rgba(243,202,112,.35);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255,105,125,.12), transparent 16rem),
+    linear-gradient(145deg, rgba(12,35,23,.99), rgba(8,15,12,.99));
+  box-shadow: 0 30px 100px rgba(0,0,0,.55), 0 0 36px rgba(243,202,112,.1);
+}
+.holiday-egg-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255,244,214,.2);
+  border-radius: 50%;
+  background: rgba(255,255,255,.04);
+  color: var(--cream);
+  font-size: 20px;
+}
+.holiday-egg-kicker { margin: 0 0 12px; color: var(--gold); font: 8px "DM Mono", monospace; letter-spacing: .18em; }
+.holiday-egg-card h2 { max-width: 470px; margin: 0 0 24px; font-size: clamp(32px, 6vw, 48px); line-height: .98; font-weight: 300; }
+.holiday-egg-card h2 em { color: var(--mint); font-family: "Playfair Display", serif; }
+.holiday-film-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.holiday-film-grid article { min-width: 0; padding: 15px; border: 1px solid rgba(255,244,214,.12); border-radius: 10px; background: rgba(255,255,255,.035); }
+.holiday-film-grid span { color: var(--pink); font: 7px "DM Mono", monospace; letter-spacing: .1em; }
+.holiday-film-grid p { margin: 9px 0 0; color: rgba(238,234,221,.76); font-size: 11px; line-height: 1.55; }
+.holiday-egg-footnote { margin: 18px 0 0; color: rgba(238,234,221,.42); font: 8px "DM Mono", monospace; text-align: center; }
 @keyframes christmasLights {
   from { opacity: .78; }
   to { opacity: 1; }
@@ -150,7 +262,10 @@ body.theme-christmas h3::after {
   body.theme-christmas::before,
   body.theme-christmas::after,
   body.theme-christmas .welcome-screen::before,
-  body.theme-christmas .welcome-screen::after { animation: none; }
+  body.theme-christmas .welcome-screen::after,
+  body.theme-christmas .welcome-content h1::before,
+  body.theme-christmas .hero-copy h1::before,
+  body.theme-christmas .schedule-heading h2::before { animation: none; }
 }
 body.theme-halloween {
   --ink: #171126;
@@ -770,6 +885,8 @@ h1 em { color: var(--violet); font-family: "Playfair Display", serif; }
   .setup-day-options { gap: 6px; }
   .setup-day-options label { padding: 0 7px; }
   .welcome-content { width: calc(100vw - 34px); }
+  .holiday-film-grid { grid-template-columns: 1fr; }
+  .holiday-egg-card { padding: 30px 20px; }
   .welcome-kicker { margin-bottom: 18px; font-size: 7px; }
   .welcome-content h1 { font-size: clamp(58px, 19vw, 82px); }
   .welcome-content blockquote { margin: 38px auto 30px; }
