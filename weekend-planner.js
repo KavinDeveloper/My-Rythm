@@ -173,7 +173,7 @@ function dateFromParts(year, month, day) {
 const eventThemes = [
   { id: "new-year", name: "New Year", start: [2026, 12, 29], end: [2027, 1, 3], colors: ["#fff4b8", "#9a82ff", "#ff9fc3", "#a6d8c7", "#ffffff"], root: 174.61, notes: [1, 1.125, 1.25, 1.3333, 1.5], confettiShape: "spark" },
   { id: "diwali", name: "Diwali", start: [2026, 10, 31], end: [2026, 11, 10], colors: ["#ffd700", "#ff8c42", "#ff5c7a", "#fff3b0", "#a6d8c7"], root: 196, notes: [1, 1.2, 1.25, 1.5, 1.6667], confettiShape: "spark" },
-  { id: "christmas", name: "Christmas", start: [2026, 12, 20], end: [2026, 12, 26], colors: ["#ff8f8f", "#a6d8c7", "#fff4d6", "#e5ca7a", "#ffffff"], root: 261.63, notes: [1, 1.125, 1.25, 1.3333, 1.5], confettiShape: "paper" },
+  { id: "christmas", name: "Christmas", start: [2026, 12, 9], end: [2027, 1, 1], colors: ["#ff697d", "#73d6a4", "#fff4d6", "#f3ca70", "#ffffff"], root: 261.63, notes: [1, 1.125, 1.25, 1.3333, 1.5], confettiShape: "paper" },
   { id: "halloween", name: "Halloween", start: [2026, 10, 25], end: [2026, 10, 31], colors: ["#ff9d3d", "#a77cff", "#fff0b8", "#ff6b6b", "#20222f"], root: 146.83, notes: [1, 1.1892, 1.4142, 1.5874, 1.6818], confettiShape: "bat" },
   { id: "holi", name: "Holi", start: [2027, 3, 1], end: [2027, 3, 5], colors: ["#ff9fc3", "#9a82ff", "#a6d8c7", "#e5ca7a", "#70c8ff"], root: 220, notes: [1, 1.125, 1.3333, 1.5, 2], confettiShape: "powder" },
   { id: "republic-day", name: "Republic Day", start: [2027, 1, 24], end: [2027, 1, 26], colors: ["#ff9933", "#ffffff", "#138808", "#9a82ff", "#e5ca7a"], root: 174.61, notes: [1, 1.25, 1.3333, 1.5, 1.875], confettiShape: "paper" },
@@ -520,10 +520,22 @@ document.querySelector("#nextWeek")?.addEventListener("click", () => {
   renderCalendar();
 });
 
-window.addEventListener("mousemove", (event) => {
-  cursor.style.left = `${event.clientX}px`;
-  cursor.style.top = `${event.clientY}px`;
-});
+let cursorX = 0;
+let cursorY = 0;
+let cursorFramePending = false;
+window.addEventListener("pointermove", (event) => {
+  if (event.pointerType !== "mouse") return;
+
+  cursorX = event.clientX;
+  cursorY = event.clientY;
+  if (cursorFramePending) return;
+
+  cursorFramePending = true;
+  requestAnimationFrame(() => {
+    cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
+    cursorFramePending = false;
+  });
+}, { passive: true });
 document.querySelectorAll("a, button").forEach((element) => {
   element.addEventListener("mouseenter", () => cursor.classList.add("active"));
   element.addEventListener("mouseleave", () => cursor.classList.remove("active"));
@@ -757,10 +769,12 @@ function startCloudSnapshot() {
 }
 
 const authScreen = document.querySelector("#authScreen");
-document.querySelector("#accountButton")?.addEventListener("click", () => {
+function openAuthScreen() {
   authScreen.classList.add("open");
   authScreen.setAttribute("aria-hidden", "false");
-});
+}
+document.querySelector("#accountButton")?.addEventListener("click", openAuthScreen);
+document.querySelector("#welcomeAccount")?.addEventListener("click", openAuthScreen);
 document.querySelector("#authClose")?.addEventListener("click", () => {
   authScreen.classList.remove("open");
   authScreen.setAttribute("aria-hidden", "true");
