@@ -231,6 +231,14 @@ function enterRhythm() {
   window.setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 80);
 }
 
+function showPersonalWelcome() {
+  const welcome = document.querySelector("#welcomeScreen");
+  welcome.classList.remove("leaving");
+  welcome.setAttribute("aria-hidden", "false");
+  document.body.classList.add("welcome-lock");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 showDailyQuote();
 const now = new Date();
 const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
@@ -254,9 +262,180 @@ window.addEventListener("touchmove", (event) => {
   if (welcomeTouchStart - currentTouch > 35) enterRhythm();
 }, { passive: true });
 
+const weekdayNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+const scheduleColors = ["#9a82ff", "#a6d8c7", "#e5ca7a", "#ff9fc3"];
+let activeProfile = null;
+let activeSchedules = {};
+
+function minutesFromTime(value) {
+  const [hours, minutes] = String(value || "").split(":").map(Number);
+  return Number.isInteger(hours) && Number.isInteger(minutes) && hours >= 0 && hours < 24 && minutes >= 0 && minutes < 60
+    ? hours * 60 + minutes
+    : null;
+}
+
+function timeFromMinutes(value) {
+  const safeValue = Math.max(0, Math.min(1439, value));
+  return `${String(Math.floor(safeValue / 60)).padStart(2, "0")}:${String(safeValue % 60).padStart(2, "0")}`;
+}
+
+function createPersonalSchedules(profile) {
+  const plans = {};
+  const schoolDays = new Set(profile.schoolDays || []);
+  const classDays = new Set(profile.classDays || []);
+  const activityDays = new Set(profile.activityDays || []);
+  const wake = minutesFromTime(profile.wakeTime);
+  const bedtime = minutesFromTime(profile.bedtime);
+  const schoolStart = minutesFromTime(profile.schoolStart);
+  const schoolEnd = minutesFromTime(profile.schoolEnd);
+  const classStart = minutesFromTime(profile.classStart);
+  const classEnd = minutesFromTime(profile.classEnd);
+  const activityStart = minutesFromTime(profile.activityStart);
+  const activityEnd = minutesFromTime(profile.activityEnd);
+  const studyGoal = Math.max(1, Math.min(5, Number(profile.studyHours) || 2)) * 60;
+
+  function makeDay(dayName) {
+    const hasSchool = schoolDays.has(dayName);
+    const tasks = [];
+    const commitmentStarts = [];
+    if (classDays.has(dayName) && classStart !== null) commitmentStarts.push(classStart);
+    if (profile.activityName && activityDays.has(dayName) && activityStart !== null) commitmentStarts.push(activityStart);
+    const firstCommitment = commitmentStarts.filter((start) => start >= wake + 15).sort((a, b) => a - b)[0];
+    const addTask = (start, end, title, note, colorIndex = tasks.length) => {
+      if (start === null || end === null || start < wake || end > bedtime || end <= start) return false;
+      if (tasks.some((task) => start < minutesFromTime(task.end) && end > minutesFromTime(task.time))) return false;
+      tasks.push({
+        time: timeFromMinutes(start),
+        end: timeFromMinutes(end),
+        title,
+        note,
+        color: scheduleColors[colorIndex % scheduleColors.length]
+      });
+      return true;
+    };
+
+    addTask(wake, wake + 15, "Wake up & hydrate", "Drink water, get some light and ease into the day.", 0);
+    if (hasSchool && schoolStart !== null) {
+      const breakfastStart = Math.max(wake + 15, schoolStart - 25);
+      addTask(wake + 15, breakfastStart, "Get ready", "Freshen up, get dressed and check what you need for the day.", 1);
+      addTask(breakfastStart, schoolStart, "Breakfast & final check", "Eat, pack your essentials and leave enough time to travel.", 2);
+      addTask(schoolStart, schoolEnd, "School", "Focus on lessons, note assignments and ask about anything unclear.", 3);
+      const nextCommitment = commitmentStarts.filter((start) => start >= schoolEnd).sort((a, b) => a - b)[0] ?? bedtime;
+      addTask(schoolEnd, Math.min(schoolEnd + 30, nextCommitment), "Unwind & recharge", "Have a snack, change and take a proper break after school.", 1);
+    } else {
+      addTask(wake + 15, Math.min(wake + 45, firstCommitment ?? bedtime), "Morning reset & breakfast", "Freshen up, eat and choose one priority for today.", 1);
+    }
+
+    if (classDays.has(dayName) && classStart !== null && classEnd !== null) {
+      addTask(classStart, classEnd, profile.className || "Extra class", "Attend your class, take notes and mark questions to revisit.", 3);
+    }
+    if (profile.activityName && activityDays.has(dayName) && activityStart !== null && activityEnd !== null) {
+      addTask(activityStart, activityEnd, profile.activityName, "Enjoy your activity and leave a little time to reset afterwards.", 2);
+    }
+
+    const dinnerCandidates = [19 * 60, 18 * 60, 20 * 60, 17 * 60 + 30];
+    const dinnerStart = dinnerCandidates.find((candidate) =>
+      candidate >= wake && candidate + 45 <= bedtime - 30 &&
+      !tasks.some((task) => candidate < minutesFromTime(task.end) && candidate + 45 > minutesFromTime(task.time))
+    );
+    if (dinnerStart !== undefined) addTask(dinnerStart, dinnerStart + 45, "Dinner & time to reset", "Eat away from your desk and take a calm break.", 1);
+    addTask(bedtime - 30, bedtime, "Wind down & sleep", "Prepare for tomorrow, dim screens and protect your rest.", 0);
+
+    const dayEnd = bedtime - 45;
+    let studyCursor = Math.max(hasSchool ? schoolEnd + 45 : wake + 60, wake + 60);
+    let remainingStudy = studyGoal;
+    while (remainingStudy > 0 && studyCursor + 10 <= dayEnd) {
+      const currentBusy = tasks.find((task) =>
+        minutesFromTime(task.time) <= studyCursor && minutesFromTime(task.end) > studyCursor
+      );
+      if (currentBusy) {
+        studyCursor = minutesFromTime(currentBusy.end) + 10;
+        continue;
+      }
+      const nextBusyStart = tasks.reduce((earliest, task) => {
+        const start = minutesFromTime(task.time);
+        return start >= studyCursor ? Math.min(earliest, start) : earliest;
+      }, dayEnd + 1);
+      if (studyCursor + 10 > nextBusyStart) {
+        const nextBusy = tasks.find((task) => minutesFromTime(task.time) === nextBusyStart);
+        if (!nextBusy) break;
+        studyCursor = minutesFromTime(nextBusy.end) + 10;
+        continue;
+      }
+
+      const duration = Math.min(50, remainingStudy, nextBusyStart - studyCursor, dayEnd - studyCursor);
+      if (duration < 10) {
+        studyCursor = nextBusyStart;
+        continue;
+      }
+      addTask(studyCursor, studyCursor + duration, remainingStudy === studyGoal ? "Focused study" : "Study & practice",
+        "Work on one priority, take short screen-free breaks and note what to continue next.", 0);
+      remainingStudy -= duration;
+      studyCursor += duration + 10;
+    }
+
+    tasks.sort((left, right) => minutesFromTime(left.time) - minutesFromTime(right.time));
+    const filled = [];
+    let cursor = wake;
+    tasks.forEach((task) => {
+      const start = minutesFromTime(task.time);
+      if (start > cursor) {
+        filled.push({
+          time: timeFromMinutes(cursor),
+          end: timeFromMinutes(start),
+          title: "Flexible time",
+          note: "Use this open space for a break, travel or anything your day needs.",
+          color: scheduleColors[filled.length % scheduleColors.length]
+        });
+      }
+      filled.push(task);
+      cursor = minutesFromTime(task.end);
+    });
+    if (cursor < bedtime) {
+      filled.push({
+        time: timeFromMinutes(cursor),
+        end: timeFromMinutes(bedtime),
+        title: "Free time & rest",
+        note: "Relax, spend time with people you care about and get ready for tomorrow.",
+        color: scheduleColors[filled.length % scheduleColors.length]
+      });
+    }
+    return filled;
+  }
+
+  plans.days = {};
+  weekdayNames.forEach((dayName) => {
+    const key = dayName === "saturday" || dayName === "sunday" ? dayName : dayName === "friday" ? "friday" : "weekday";
+    const dayPlan = makeDay(dayName);
+    plans.days[dayName] = dayPlan;
+    if (!plans[key]) plans[key] = dayPlan;
+  });
+  plans["saturday-school-half"] = plans.saturday;
+  plans["saturday-school-full"] = plans.saturday;
+  return plans;
+}
+
+function createGuestSchedules() {
+  return createPersonalSchedules({
+    wakeTime: "07:00",
+    bedtime: "22:00",
+    schoolStart: "08:30",
+    schoolEnd: "15:00",
+    classStart: "18:00",
+    classEnd: "19:30",
+    activityStart: "16:00",
+    activityEnd: "17:00",
+    studyHours: 2,
+    schoolDays: ["monday", "tuesday", "wednesday", "thursday", "friday"],
+    classDays: [],
+    activityDays: []
+  });
+}
+
 let currentDay = "saturday";
 let selectedCalendarDate = new Date();
 let calendarWeekStart = startOfWeek(new Date());
+activeSchedules = createGuestSchedules();
 
 function startOfWeek(date) {
   const start = new Date(date);
@@ -268,10 +447,22 @@ function startOfWeek(date) {
 
 function scheduleForDate(date) {
   const weekday = date.getDay();
+  if (activeProfile?.schoolDays) {
+    if (weekday === 0) return "sunday";
+    if (weekday === 6) return "saturday";
+    return weekday === 5 ? "friday" : "weekday";
+  }
   if (weekday === 0) return "sunday";
   if (weekday === 5) return "friday";
   if (weekday === 6) return "saturday";
   return "weekday";
+}
+
+function currentSchedulePlan() {
+  if (activeProfile?.schoolDays && activeSchedules.days) {
+    return activeSchedules.days[weekdayNames[selectedCalendarDate.getDay()]] || activeSchedules[currentDay] || [];
+  }
+  return activeSchedules[currentDay] || activeSchedules.weekday || [];
 }
 
 function formatWeekRange(start) {
@@ -310,7 +501,7 @@ function renderCalendar() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "week-day";
-    if (localStorage.getItem(`my-rhythm-completed-${dateKey}`) === "done") button.classList.add("completed");
+    if (rhythmStorage.getItem(`my-rhythm-completed-${dateKey}`) === "done") button.classList.add("completed");
     if (dateKey === todayKey) button.classList.add("today");
     if (dateKey === localDateKey(selectedCalendarDate)) button.classList.add("active");
     button.setAttribute("aria-label", date.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric", year: "numeric" }));
@@ -339,7 +530,10 @@ document.querySelectorAll("a, button").forEach((element) => {
 });
 
 function storageKey(day, index) {
-  return `weekend-plan-${localDateKey(selectedCalendarDate)}-${day}-${index}`;
+  const planDay = activeProfile?.schoolDays
+    ? weekdayNames[selectedCalendarDate.getDay()]
+    : day;
+  return `weekend-plan-${localDateKey(selectedCalendarDate)}-${planDay}-${index}`;
 }
 
 function canFinishTask(endTime) {
@@ -353,10 +547,96 @@ function canFinishTask(endTime) {
   return now.getHours() > hours || (now.getHours() === hours && now.getMinutes() >= minutes);
 }
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "\"": "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
 let rhythmAuth = null;
 let rhythmDb = null;
 let rhythmUser = null;
 let rhythmUnsubscribe = null;
+let activeStorageUid = null;
+
+const rhythmStorage = {
+  prefix() {
+    return activeStorageUid ? `my-rhythm-user:${activeStorageUid}:` : "my-rhythm-guest:";
+  },
+  getItem(key) {
+    return localStorage.getItem(`${this.prefix()}${key}`);
+  },
+  setItem(key, value) {
+    localStorage.setItem(`${this.prefix()}${key}`, String(value));
+  },
+  removeItem(key) {
+    localStorage.removeItem(`${this.prefix()}${key}`);
+  }
+};
+
+const syncedKeyPrefixes = [
+  "weekend-plan-",
+  "my-rhythm-completed-",
+  "my-rhythm-music-usage-",
+  "my-rhythm-week-celebrated-"
+];
+// Accounts created before this release keep the existing setup, even without an old Firestore document.
+const scheduleOnboardingRelease = Date.UTC(2026, 11, 9, 0, 41, 26);
+
+function isPreOnboardingAccount(user) {
+  const createdAt = Date.parse(user.metadata?.creationTime || "");
+  return Number.isFinite(createdAt) && createdAt < scheduleOnboardingRelease;
+}
+
+function isSyncedRhythmKey(key) {
+  return syncedKeyPrefixes.some((prefix) => key.startsWith(prefix)) ||
+    key === "my-rhythm-music-volume" ||
+    key === "my-rhythm-rescue-plan";
+}
+
+function reportCloudError(error) {
+  console.error("My Rhythm cloud sync failed:", error);
+  const message = document.querySelector("#authMessage");
+  if (message) message.textContent = `Cloud sync failed: ${error.message || "Please check your connection and try again."}`;
+}
+
+function renderActiveRhythm() {
+  selectCalendarDay(selectedCalendarDate);
+  const musicVolume = document.querySelector("#musicVolume");
+  if (musicVolume) musicVolume.value = rhythmStorage.getItem("my-rhythm-music-volume") ?? "55";
+  const rescueResult = document.querySelector("#rescueResult");
+  if (rescueResult) rescueResult.innerHTML = rhythmStorage.getItem("my-rhythm-rescue-plan") || "";
+  if (typeof updateMusicLimitUI === "function") updateMusicLimitUI();
+}
+
+function setActiveProfile(profile, profileSchedules) {
+  activeProfile = profile;
+  activeSchedules = profileSchedules || createGuestSchedules();
+  const displayName = profile?.displayName || "";
+  document.querySelector("#welcomeName").textContent = displayName ? `${displayName}.` : "your rhythm.";
+  document.querySelector("#accountName").textContent = displayName || (rhythmUser ? rhythmUser.email?.split("@")[0] || "Account" : "Sign in");
+  document.querySelectorAll(".day-tab[data-day='saturday-school-half'], .day-tab[data-day='saturday-school-full']").forEach((tab) => {
+    tab.classList.toggle("onboarding-tab-hidden", !profile?.legacyAccount);
+  });
+}
+
+function showScheduleOnboarding() {
+  const screen = document.querySelector("#onboardingScreen");
+  screen.classList.add("open");
+  screen.setAttribute("aria-hidden", "false");
+  document.querySelector("#onboardingMessage").textContent = "";
+  document.querySelector("#setupName").value = rhythmUser?.displayName || "";
+}
+
+function closeScheduleOnboarding() {
+  const screen = document.querySelector("#onboardingScreen");
+  screen.classList.remove("open");
+  screen.setAttribute("aria-hidden", "true");
+}
 
 function isFirebaseConfigured() {
   const config = window.MY_RHYTHM_FIREBASE_CONFIG;
@@ -373,29 +653,35 @@ function initializeCloudSync() {
   rhythmAuth = firebase.auth();
   rhythmDb = firebase.firestore();
   rhythmAuth.onAuthStateChanged((user) => {
+    if (rhythmUnsubscribe) rhythmUnsubscribe();
+    rhythmUnsubscribe = null;
     rhythmUser = user;
     const name = document.querySelector("#accountName");
     const signOutButton = document.querySelector("#authSignOut");
     if (user) {
-      name.textContent = user.displayName || user.email?.split("@")[0] || "Signed in";
+      activeStorageUid = user.uid;
+      setActiveProfile(null, createGuestSchedules());
       signOutButton.classList.add("visible");
-      document.querySelector("#authMessage").textContent = "Signed in. Your rhythm is syncing across devices.";
+      document.querySelector("#authMessage").textContent = "Loading your private rhythm…";
       startCloudSnapshot();
     } else {
+      activeStorageUid = null;
+      setActiveProfile(null, createGuestSchedules());
+      closeScheduleOnboarding();
       name.textContent = "Sign in";
       signOutButton.classList.remove("visible");
-      if (rhythmUnsubscribe) rhythmUnsubscribe();
-      rhythmUnsubscribe = null;
+      renderActiveRhythm();
     }
   });
 }
 
 function collectSyncedRhythm() {
   const state = {};
+  const prefix = rhythmStorage.prefix();
   Object.keys(localStorage).forEach((key) => {
-    if (key.startsWith("weekend-plan-") || key.startsWith("my-rhythm-completed-") || key.startsWith("my-rhythm-music-usage-") || key.startsWith("my-rhythm-week-celebrated-") || key === "my-rhythm-music-volume" || key === "my-rhythm-rescue-plan") {
-      state[key] = localStorage.getItem(key);
-    }
+    if (!key.startsWith(prefix)) return;
+    const rhythmKey = key.slice(prefix.length);
+    if (isSyncedRhythmKey(rhythmKey)) state[rhythmKey] = localStorage.getItem(key);
   });
   return state;
 }
@@ -414,8 +700,10 @@ function mergeRhythmStates(localState, cloudState) {
 }
 
 async function saveRhythmToCloud() {
-  if (!rhythmUser || !rhythmDb) return;
+  if (!rhythmUser || !rhythmDb || !activeProfile?.onboardingComplete) return;
   await rhythmDb.collection("rhythm-users").doc(rhythmUser.uid).set({
+    profile: activeProfile,
+    schedule: activeSchedules,
     state: collectSyncedRhythm(),
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   }, { merge: true });
@@ -424,20 +712,48 @@ async function saveRhythmToCloud() {
 function startCloudSnapshot() {
   if (!rhythmUser || !rhythmDb) return;
   if (rhythmUnsubscribe) rhythmUnsubscribe();
-  rhythmUnsubscribe = rhythmDb.collection("rhythm-users").doc(rhythmUser.uid).onSnapshot((snapshot) => {
-    const state = snapshot.data()?.state;
-    if (!state) return;
-    const merged = mergeRhythmStates(collectSyncedRhythm(), state);
+  const user = rhythmUser;
+  rhythmUnsubscribe = rhythmDb.collection("rhythm-users").doc(user.uid).onSnapshot((snapshot) => {
+    if (rhythmUser?.uid !== user.uid) return;
+    const data = snapshot.data() || {};
+
+    if (!data.profile && (snapshot.exists || isPreOnboardingAccount(user))) {
+      const legacyProfile = {
+        displayName: user.displayName || "Kavin",
+        onboardingComplete: true,
+        legacyAccount: true
+      };
+      setActiveProfile(legacyProfile, data.schedule || schedules);
+      const mergedLegacyState = mergeRhythmStates(collectSyncedRhythm(), data.state || {});
+      Object.entries(mergedLegacyState).forEach(([key, value]) => {
+        if (value === null) rhythmStorage.removeItem(key);
+        else rhythmStorage.setItem(key, value);
+      });
+      renderActiveRhythm();
+      saveRhythmToCloud().catch(reportCloudError);
+      return;
+    }
+
+    if (!data.profile?.onboardingComplete || !data.schedule) {
+      setActiveProfile(null, createGuestSchedules());
+      renderActiveRhythm();
+      showScheduleOnboarding();
+      return;
+    }
+
+    closeScheduleOnboarding();
+    setActiveProfile(data.profile, data.schedule);
+    document.querySelector("#authMessage").textContent = "Signed in. Your private rhythm is syncing across devices.";
+    const merged = mergeRhythmStates(collectSyncedRhythm(), data.state || {});
     Object.entries(merged).forEach(([key, value]) => {
-      if (value === null) localStorage.removeItem(key);
-      else localStorage.setItem(key, value);
+      if (value === null) rhythmStorage.removeItem(key);
+      else rhythmStorage.setItem(key, value);
     });
-    renderCalendar();
-    renderSchedule();
-    renderRules();
-    updateMusicLimitUI?.();
-    saveRhythmToCloud().catch(() => {});
-  });
+    renderActiveRhythm();
+    if (JSON.stringify(merged) !== JSON.stringify(data.state || {})) {
+      saveRhythmToCloud().catch(reportCloudError);
+    }
+  }, reportCloudError);
 }
 
 const authScreen = document.querySelector("#authScreen");
@@ -483,35 +799,155 @@ document.querySelector("#authGoogle")?.addEventListener("click", async () => {
 document.querySelector("#authSignOut")?.addEventListener("click", async () => {
   if (rhythmAuth) await rhythmAuth.signOut();
 });
+document.querySelector("#onboardingSignOut")?.addEventListener("click", async () => {
+  if (rhythmAuth) await rhythmAuth.signOut();
+});
+
+document.querySelector("#scheduleSetupForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const message = document.querySelector("#onboardingMessage");
+  const submit = event.currentTarget.querySelector(".onboarding-submit");
+  if (!rhythmUser || !rhythmDb) {
+    message.textContent = "Sign in first so your schedule can be saved privately to your account.";
+    return;
+  }
+
+  const form = new FormData(event.currentTarget);
+  const name = String(form.get("name") || "").trim();
+  const wakeTime = String(form.get("wake") || "");
+  const bedtime = String(form.get("sleep") || "");
+  const schoolStart = String(form.get("schoolStart") || "");
+  const schoolEnd = String(form.get("schoolEnd") || "");
+  const classDays = form.getAll("classDays").map(String);
+  const className = String(form.get("className") || "").trim();
+  const classStart = String(form.get("classStart") || "");
+  const classEnd = String(form.get("classEnd") || "");
+  const activityName = String(form.get("activity") || "").trim();
+  const activityDays = form.getAll("activityDays").map(String);
+  const activityStart = String(form.get("activityStart") || "");
+  const activityEnd = String(form.get("activityEnd") || "");
+  const wakeMinutes = minutesFromTime(wakeTime);
+  const bedtimeMinutes = minutesFromTime(bedtime);
+  const schoolStartMinutes = minutesFromTime(schoolStart);
+  const schoolEndMinutes = minutesFromTime(schoolEnd);
+  const classStartMinutes = minutesFromTime(classStart);
+  const classEndMinutes = minutesFromTime(classEnd);
+  const activityStartMinutes = minutesFromTime(activityStart);
+  const activityEndMinutes = minutesFromTime(activityEnd);
+  const schoolDays = form.getAll("schoolDays").map(String);
+
+  if (!name || wakeMinutes === null || bedtimeMinutes === null || bedtimeMinutes <= wakeMinutes) {
+    message.textContent = "Enter your name, and choose a bedtime later than your wake-up time.";
+    return;
+  }
+  if (schoolStartMinutes === null || schoolEndMinutes === null || schoolEndMinutes <= schoolStartMinutes) {
+    message.textContent = "Your school end time must be later than its start time.";
+    return;
+  }
+  if (schoolDays.length && (schoolStartMinutes < wakeMinutes + 15 || schoolEndMinutes > bedtimeMinutes - 30)) {
+    message.textContent = "Fit your school hours between your wake-up and wind-down times.";
+    return;
+  }
+  if (classDays.length && (classStartMinutes === null || classEndMinutes === null || classEndMinutes <= classStartMinutes ||
+    classStartMinutes < wakeMinutes + 15 || classEndMinutes > bedtimeMinutes - 30)) {
+    message.textContent = "Set extra classes after your wake-up routine and before your wind-down time.";
+    return;
+  }
+  if (activityName && activityDays.length && (activityStartMinutes === null || activityEndMinutes === null ||
+    activityEndMinutes <= activityStartMinutes || activityStartMinutes < wakeMinutes + 15 || activityEndMinutes > bedtimeMinutes - 30)) {
+    message.textContent = "Set your activity after your wake-up routine and before your wind-down time.";
+    return;
+  }
+  const commitments = {};
+  const addCommitment = (days, start, end, label) => {
+    days.forEach((day) => {
+      commitments[day] ||= [];
+      commitments[day].push({ start, end, label });
+    });
+  };
+  addCommitment(schoolDays, schoolStartMinutes, schoolEndMinutes, "school");
+  addCommitment(classDays, classStartMinutes, classEndMinutes, "class");
+  if (activityName) addCommitment(activityDays, activityStartMinutes, activityEndMinutes, "activity");
+  const overlapDay = Object.entries(commitments).find(([, items]) =>
+    items.some((item, index) => items.slice(index + 1).some((other) =>
+      item.start < other.end && item.end > other.start
+    ))
+  )?.[0];
+  if (overlapDay) {
+    message.textContent = `Your school, class or activity times overlap on ${overlapDay}. Please adjust them.`;
+    return;
+  }
+
+  const profile = {
+    displayName: name.slice(0, 32),
+    onboardingComplete: true,
+    schoolDays,
+    wakeTime,
+    bedtime,
+    schoolStart,
+    schoolEnd,
+    classDays,
+    className: className.slice(0, 48),
+    classStart,
+    classEnd,
+    activityName: activityName.slice(0, 48),
+    activityDays,
+    activityStart,
+    activityEnd,
+    studyHours: Number(form.get("studyHours")) || 2
+  };
+  const schedule = createPersonalSchedules(profile);
+  submit.disabled = true;
+  message.textContent = "Building and saving your private schedule…";
+  try {
+    await rhythmDb.collection("rhythm-users").doc(rhythmUser.uid).set({
+      profile,
+      schedule,
+      state: collectSyncedRhythm(),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+    setActiveProfile(profile, schedule);
+    closeScheduleOnboarding();
+    renderActiveRhythm();
+    showPersonalWelcome();
+    document.querySelector("#authMessage").textContent = "Your personal schedule is ready and saved to your account.";
+  } catch (error) {
+    message.textContent = `Could not save your schedule: ${error.message || "Please try again."}`;
+  } finally {
+    submit.disabled = false;
+  }
+});
 
 initializeCloudSync();
 
 function renderSchedule() {
   timeline.innerHTML = "";
-  const plan = schedules[currentDay];
+  const plan = currentSchedulePlan();
   plan.forEach((task, index) => {
     const row = document.createElement("article");
     row.className = "task-row";
     row.style.setProperty("--task-color", task.color);
-    const isDone = localStorage.getItem(storageKey(currentDay, index)) === "done";
+    const isDone = rhythmStorage.getItem(storageKey(currentDay, index)) === "done";
     const isFinishable = canFinishTask(task.end);
     if (isDone) row.classList.add("done");
+    const safeTitle = escapeHtml(task.title);
+    const safeNote = escapeHtml(task.note);
     row.innerHTML = `
       <div class="task-dot"></div>
       <time class="task-time" datetime="${task.time}">
         <span class="time-start">${task.time}</span>
         <span class="time-end">${task.end}</span>
       </time>
-      <div class="task-copy"><h3>${task.title}</h3><p>${task.note}</p></div>
-      <button class="task-check" type="button" aria-label="Mark ${task.title} ${isDone ? "incomplete" : "complete"}"${isFinishable || isDone ? "" : ` disabled title="Available after ${task.end}"`}">✓</button>`;
+      <div class="task-copy"><h3>${safeTitle}</h3><p>${safeNote}</p></div>
+      <button class="task-check" type="button" aria-label="Mark ${safeTitle} ${isDone ? "incomplete" : "complete"}"${isFinishable || isDone ? "" : ` disabled title="Available after ${task.end}"`}">✓</button>`;
     row.querySelector(".task-check").addEventListener("click", () => {
       if (!row.classList.contains("done") && !canFinishTask(task.end)) return;
       row.classList.toggle("done");
       const done = row.classList.contains("done");
-      localStorage.setItem(storageKey(currentDay, index), done ? "done" : "");
+      rhythmStorage.setItem(storageKey(currentDay, index), done ? "done" : "");
       if (done) celebrateTask(row);
       updateProgress(done);
-      saveRhythmToCloud().catch(() => {});
+      saveRhythmToCloud().catch(reportCloudError);
     });
     timeline.appendChild(row);
   });
@@ -581,15 +1017,15 @@ function getWeekStartKey(date = calendarWeekStart) {
 
 function celebrateWeek() {
   const celebrationKey = `my-rhythm-week-celebrated-${getWeekStartKey()}`;
-  if (localStorage.getItem(celebrationKey) === "done") return;
+  if (rhythmStorage.getItem(celebrationKey) === "done") return;
 
   for (let index = 0; index < 7; index += 1) {
     const date = new Date(calendarWeekStart);
     date.setDate(date.getDate() + index);
-    if (localStorage.getItem(`my-rhythm-completed-${localDateKey(date)}`) !== "done") return;
+    if (rhythmStorage.getItem(`my-rhythm-completed-${localDateKey(date)}`) !== "done") return;
   }
 
-  localStorage.setItem(celebrationKey, "done");
+  rhythmStorage.setItem(celebrationKey, "done");
   playCelebrationSound("week");
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const colors = activeEventTheme?.colors || ["#9a82ff", "#ff9fc3", "#a6d8c7", "#e5ca7a", "#eeeadd"];
@@ -622,18 +1058,18 @@ function celebrateWeek() {
 
 function updateProgress(celebrate = false) {
   const doneCount = [...document.querySelectorAll(".task-row.done")].length;
-  const total = schedules[currentDay].length;
+  const total = currentSchedulePlan().length;
   const percent = Math.round(doneCount / total * 100);
   progress.style.width = `${percent}%`;
   if (percent === 100) {
-    localStorage.setItem(`my-rhythm-completed-${localDateKey(selectedCalendarDate)}`, "done");
+    rhythmStorage.setItem(`my-rhythm-completed-${localDateKey(selectedCalendarDate)}`, "done");
     renderCalendar();
     if (celebrate) {
       celebrateDay();
       celebrateWeek();
     }
   } else {
-    localStorage.removeItem(`my-rhythm-completed-${localDateKey(selectedCalendarDate)}`);
+    rhythmStorage.removeItem(`my-rhythm-completed-${localDateKey(selectedCalendarDate)}`);
     renderCalendar();
   }
   const streak = calculateRhythmStreak();
@@ -692,7 +1128,7 @@ function calculateRhythmStreak() {
   const cursorDate = new Date();
   while (true) {
     const key = localDateKey(cursorDate);
-    if (localStorage.getItem(`my-rhythm-completed-${key}`) !== "done") break;
+    if (rhythmStorage.getItem(`my-rhythm-completed-${key}`) !== "done") break;
     streak += 1;
     cursorDate.setDate(cursorDate.getDate() - 1);
   }
@@ -700,6 +1136,21 @@ function calculateRhythmStreak() {
 }
 
 function renderRules() {
+  if (!activeProfile?.legacyAccount) {
+    rulesLabel.innerHTML = "YOUR <span>RHYTHM</span>";
+    rulesGrid.innerHTML = [
+      ["Make it realistic", "Your schedule is built around the times and commitments you shared. Leave room for travel and unexpected changes."],
+      ["Focus, then reset", "Use focused study blocks, take short breaks and adjust the plan whenever your real day changes."],
+      ["Protect your rest", "Keep a consistent wind-down routine. A sustainable plan works better than a perfect but exhausting one."]
+    ].map((item, index) => `
+      <article>
+        <span>${String(index + 1).padStart(2, "0")}</span>
+        <h3>${item[0]}</h3>
+        <p>${item[1]}</p>
+      </article>
+    `).join("");
+    return;
+  }
   let ruleKey = "weekend";
   if (currentDay === "weekday" || currentDay === "friday") ruleKey = currentDay;
   if (currentDay === "saturday-school-half" || currentDay === "saturday-school-full") ruleKey = currentDay;
@@ -824,11 +1275,11 @@ function musicUsageKey() {
 }
 
 function getMusicUsageSeconds() {
-  return Number(localStorage.getItem(musicUsageKey()) || 0);
+  return Number(rhythmStorage.getItem(musicUsageKey()) || 0);
 }
 
 function saveMusicUsageSeconds(seconds) {
-  localStorage.setItem(musicUsageKey(), String(Math.min(dailyMusicLimitSeconds, Math.max(0, seconds))));
+  rhythmStorage.setItem(musicUsageKey(), String(Math.min(dailyMusicLimitSeconds, Math.max(0, seconds))));
 }
 
 function isMusicLimitReached() {
@@ -885,7 +1336,7 @@ function tickMusicLimit() {
   if (isMusicPlaybackActive() && !isMusicLimitReached()) {
     saveMusicUsageSeconds(getMusicUsageSeconds() + elapsed);
     updateMusicLimitUI();
-    saveRhythmToCloud().catch(() => {});
+    saveRhythmToCloud().catch(reportCloudError);
   }
 }
 
@@ -900,7 +1351,7 @@ async function startAmbientMusic() {
   if (!ambientContext) {
     ambientContext = new AudioContextClass();
     ambientMaster = ambientContext.createGain();
-    const savedVolume = Number(localStorage.getItem("my-rhythm-music-volume") ?? 55) / 100;
+    const savedVolume = Number(rhythmStorage.getItem("my-rhythm-music-volume") ?? 55) / 100;
     ambientMaster.gain.value = savedVolume;
     ambientMaster.connect(ambientContext.destination);
   }
@@ -942,7 +1393,7 @@ const musicVolume = document.querySelector("#musicVolume");
 const musicMood = document.querySelector("#musicMood");
 
 musicMood.textContent = todayMelody().name;
-const savedVolume = Number(localStorage.getItem("my-rhythm-music-volume") ?? 55);
+const savedVolume = Number(rhythmStorage.getItem("my-rhythm-music-volume") ?? 55);
 musicVolume.value = String(savedVolume);
 
 musicSettingsToggle?.addEventListener("click", () => {
@@ -959,7 +1410,7 @@ musicSettingsToggle?.addEventListener("click", () => {
 });
 
 musicVolume?.addEventListener("input", () => {
-  localStorage.setItem("my-rhythm-music-volume", musicVolume.value);
+  rhythmStorage.setItem("my-rhythm-music-volume", musicVolume.value);
   if (ambientMaster) ambientMaster.gain.setTargetAtTime(Number(musicVolume.value) / 100, ambientContext.currentTime, 0.08);
 });
 
@@ -1089,8 +1540,8 @@ function createRescuePlan() {
   let priority = rescuePriority;
   let classStatus = rescueClassStatus;
 
-  if (/diwali|holiday|one week leave|week leave|classes leave|no vedantu|no class|cancelled|canceled|classes off/.test(text)) classStatus = "leave";
-  else if (/class canceled|class cancelled/.test(text)) classStatus = "canceled";
+  if (/class canceled|class cancelled/.test(text)) classStatus = "canceled";
+  else if (/holiday|one week leave|week leave|classes leave|no class|classes off/.test(text)) classStatus = "leave";
 
   if (/tired|sick|ill|injury|headache|pain|exhaust/.test(text)) priority = "health";
   else if (/test|exam|homework|school|assignment/.test(text) && !/football/.test(text)) priority = "school";
@@ -1113,11 +1564,11 @@ function createRescuePlan() {
 
     if (classStatus === "leave" || classStatus === "canceled" || priority === "extra") {
       selected = [
-        ["Replace the missed JEE class", "Study the next unlearnt Vedantu topic or watch the previous lesson for one structured block."],
+        ["Replace a missed class", "Continue your current class topic or review a previous lesson for one structured block."],
         ["Screen-free reset", "Drink water, stretch, walk or have a healthy snack."],
-        ["JEE problem practice", "Attempt 8–12 medium questions. Mark doubts instead of instantly checking solutions."],
+        ["Practice questions", "Attempt 8–12 questions from a current subject. Mark doubts instead of instantly checking solutions."],
         ["Move and recharge", "Take a proper break. Avoid social media scrolling and protect your attention."],
-        ["Complete the remaining priority", "Use the final block for school homework, revision, a weak JEE chapter or one useful buffer task."]
+        ["Complete the remaining priority", "Use the final block for homework, revision, a difficult topic or one useful buffer task."]
       ];
       durations = [studyMinutes, breakMinutes, studyMinutes, breakMinutes, finalMinutes];
       if (priority !== "extra" && priority !== "jee") priority = "extra";
@@ -1141,11 +1592,11 @@ function createRescuePlan() {
       durations = [studyMinutes, breakMinutes, studyMinutes, breakMinutes, finalMinutes];
     } else {
       selected = [
-        ["Focused JEE class block", "Study the highest-value JEE topic and write one formula or concept summary."],
+        ["Focused class or exam block", "Study an important topic and write a short concept summary."],
         ["Recovery break", "Drink water, stretch and leave the desk."],
-        ["Problem-solving block", "Attempt progressively harder JEE questions without using solutions immediately."],
+        ["Problem-solving block", "Attempt progressively harder questions without checking solutions immediately."],
         ["Reset break", "Eat or walk so the next block is not rushed."],
-        ["School and doubt buffer", "Finish urgent homework or record and solve the doubts found today."]
+        ["Homework and doubt buffer", "Finish urgent homework or record and solve the questions you found today."]
       ];
       durations = [studyMinutes, breakMinutes, studyMinutes, breakMinutes, finalMinutes];
     }
@@ -1160,7 +1611,7 @@ function createRescuePlan() {
         ["Finish or submit", "Complete corrections, pack the required books, and write tomorrow's first task on paper."]
       ],
       jee: [
-        ["Solve one weak topic", "Open the JEE topic you are weakest in and attempt 3–5 focused questions without notes."],
+        ["Solve one weak topic", "Open a topic you find difficult and attempt 3–5 focused questions without notes."],
         ["Correct the mistakes", "Check solutions, mark the exact mistake, and write one short rule to remember."],
         ["Lock the progress", "Solve one final question and make a two-minute recap for tomorrow."]
       ],
@@ -1170,7 +1621,7 @@ function createRescuePlan() {
         ["Test yourself", "Answer five questions or explain the topic aloud from memory."]
       ],
       extra: [
-        ["Use the free slot wisely", "Replace a missing JEE class with one difficult topic, or finish the most urgent school task."],
+        ["Use the free slot wisely", "Replace a missed class with one difficult topic, or finish the most urgent task."],
         ["Reset your energy", "Take 10 minutes away from screens and reset your desk."],
         ["Advance the week", "Finish pending work, practice weak questions, or prepare tomorrow's materials."]
       ],
@@ -1198,10 +1649,10 @@ function createRescuePlan() {
   }).join("");
 
   const statusText = classStatus === "leave"
-    ? "Vedantu / class leave"
+    ? "Class leave"
     : classStatus === "canceled"
-      ? "Vedantu class canceled"
-      : "Vedantu classes running";
+      ? "Class canceled"
+      : "Classes running";
   const reasonText = reason
     ? `Because: “${escapeRescueText(reason)}” · ${statusText}`
     : `A fresh plan based on today's changes. · ${statusText}`;
@@ -1211,14 +1662,14 @@ function createRescuePlan() {
       <p style="font-size:11px;line-height:1.6;opacity:.48;margin:0 0 12px">${reasonText}</p>
       ${steps}
     </div>`;
-  localStorage.setItem("my-rhythm-rescue-plan", rescueResult.innerHTML);
+  rhythmStorage.setItem("my-rhythm-rescue-plan", rescueResult.innerHTML);
 }
 
 rescueCreate.addEventListener("click", createRescuePlan);
 rescueReason.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) createRescuePlan();
 });
-const savedRescuePlan = localStorage.getItem("my-rhythm-rescue-plan");
+const savedRescuePlan = rhythmStorage.getItem("my-rhythm-rescue-plan");
 if (savedRescuePlan) rescueResult.innerHTML = savedRescuePlan;
 
 const canvas = document.querySelector("#sky");

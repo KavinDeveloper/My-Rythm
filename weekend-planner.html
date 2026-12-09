@@ -8,13 +8,13 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>My Rhythm</title>
-  <link rel="icon" href="favicon.svg?v=202611051906" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="favicon.svg?v=202611051906" />
+  <link rel="icon" href="favicon.svg?v=202612090611" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="favicon.svg?v=202612090611" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&family=Manrope:wght@300;500;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-  <link rel="stylesheet" href="weekend-planner.css?v=202611051906">
+  <link rel="stylesheet" href="weekend-planner.css?v=202612090611">
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -26,7 +26,7 @@
     <div class="welcome-glow welcome-glow-two"></div>
     <div class="welcome-content">
       <p class="welcome-kicker">YOUR DAILY RHYTHM</p>
-      <h1>Welcome,<br><em>Kavin.</em></h1>
+      <h1>Welcome,<br><em id="welcomeName">your rhythm.</em></h1>
       <blockquote>
         <p id="dailyQuote"></p>
         <footer id="dailyQuoteAuthor"></footer>
@@ -119,7 +119,7 @@
   <main id="top">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">CLASS 9 / DAILY <span>RHYTHM</span></p>
+        <p class="eyebrow">YOUR DAY / DAILY <span>RHYTHM</span></p>
         <h1>Rest. Train. Learn.<br><em>Come back stronger.</em></h1>
       </div>
 
@@ -177,6 +177,116 @@
     </div>
   </section>
 
+  <section class="onboarding-screen" id="onboardingScreen" aria-hidden="true" aria-label="Build your schedule">
+    <div class="onboarding-card">
+      <p class="auth-kicker">YOUR PERSONAL RHYTHM BUILDER</p>
+      <h2>Let's build a schedule<br><em>that fits your life.</em></h2>
+      <p class="onboarding-intro">Tell me about your real week. I’ll turn your school, classes, study time and commitments into a balanced plan that you can adjust anytime.</p>
+      <form id="scheduleSetupForm">
+        <label for="setupName">What should I call you?</label>
+        <input id="setupName" name="name" type="text" maxlength="32" autocomplete="nickname" placeholder="Your name" required>
+
+        <fieldset class="setup-field">
+          <legend>Which days do you have school?</legend>
+          <div class="setup-day-options">
+            <label><input type="checkbox" name="schoolDays" value="monday" checked> Mon</label>
+            <label><input type="checkbox" name="schoolDays" value="tuesday" checked> Tue</label>
+            <label><input type="checkbox" name="schoolDays" value="wednesday" checked> Wed</label>
+            <label><input type="checkbox" name="schoolDays" value="thursday" checked> Thu</label>
+            <label><input type="checkbox" name="schoolDays" value="friday" checked> Fri</label>
+            <label><input type="checkbox" name="schoolDays" value="saturday"> Sat</label>
+            <label><input type="checkbox" name="schoolDays" value="sunday"> Sun</label>
+          </div>
+        </fieldset>
+
+        <div class="setup-time-grid">
+          <div>
+            <label for="setupWake">Usual wake-up</label>
+            <input id="setupWake" name="wake" type="time" value="06:30" required>
+          </div>
+          <div>
+            <label for="setupSleep">Target bedtime</label>
+            <input id="setupSleep" name="sleep" type="time" value="22:00" required>
+          </div>
+          <div>
+            <label for="setupSchoolStart">School starts</label>
+            <input id="setupSchoolStart" name="schoolStart" type="time" value="08:00" required>
+          </div>
+          <div>
+            <label for="setupSchoolEnd">School ends</label>
+            <input id="setupSchoolEnd" name="schoolEnd" type="time" value="15:00" required>
+          </div>
+        </div>
+
+        <fieldset class="setup-field">
+          <legend>Regular extra classes? (optional)</legend>
+          <div class="setup-day-options">
+            <label><input type="checkbox" name="classDays" value="monday"> Mon</label>
+            <label><input type="checkbox" name="classDays" value="tuesday"> Tue</label>
+            <label><input type="checkbox" name="classDays" value="wednesday"> Wed</label>
+            <label><input type="checkbox" name="classDays" value="thursday"> Thu</label>
+            <label><input type="checkbox" name="classDays" value="friday"> Fri</label>
+            <label><input type="checkbox" name="classDays" value="saturday"> Sat</label>
+            <label><input type="checkbox" name="classDays" value="sunday"> Sun</label>
+          </div>
+          <label for="setupClassName">Class or coaching name (optional)</label>
+          <input id="setupClassName" name="className" type="text" maxlength="48" placeholder="Tuition, coaching, language class...">
+          <div class="setup-time-grid setup-optional-times">
+            <div>
+              <label for="setupClassStart">Class starts</label>
+              <input id="setupClassStart" name="classStart" type="time" value="18:00">
+            </div>
+            <div>
+              <label for="setupClassEnd">Class ends</label>
+              <input id="setupClassEnd" name="classEnd" type="time" value="20:00">
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="setup-time-grid setup-extra-fields">
+          <div>
+            <label for="setupActivity">A regular activity (optional)</label>
+            <input id="setupActivity" name="activity" type="text" maxlength="48" placeholder="Sports, music, coaching...">
+          </div>
+          <div>
+            <label for="setupStudyHours">Daily focused study goal</label>
+            <select id="setupStudyHours" name="studyHours">
+              <option value="1">1 hour</option>
+              <option value="2" selected>2 hours</option>
+              <option value="3">3 hours</option>
+              <option value="4">4 hours</option>
+              <option value="5">5 hours</option>
+            </select>
+          </div>
+          <div class="setup-activity-days">
+            <label>Activity days (optional)</label>
+            <div class="setup-day-options">
+              <label><input type="checkbox" name="activityDays" value="monday"> Mon</label>
+              <label><input type="checkbox" name="activityDays" value="tuesday"> Tue</label>
+              <label><input type="checkbox" name="activityDays" value="wednesday"> Wed</label>
+              <label><input type="checkbox" name="activityDays" value="thursday"> Thu</label>
+              <label><input type="checkbox" name="activityDays" value="friday"> Fri</label>
+              <label><input type="checkbox" name="activityDays" value="saturday"> Sat</label>
+              <label><input type="checkbox" name="activityDays" value="sunday"> Sun</label>
+            </div>
+          </div>
+          <div>
+            <label for="setupActivityStart">Activity starts</label>
+            <input id="setupActivityStart" name="activityStart" type="time" value="06:00">
+          </div>
+          <div>
+            <label for="setupActivityEnd">Activity ends</label>
+            <input id="setupActivityEnd" name="activityEnd" type="time" value="08:00">
+          </div>
+        </div>
+
+        <p class="onboarding-message" id="onboardingMessage" role="status"></p>
+        <button class="onboarding-submit" type="submit">Build my personal schedule <span>→</span></button>
+        <button class="onboarding-signout" id="onboardingSignOut" type="button">Sign out instead</button>
+      </form>
+    </div>
+  </section>
+
   <aside class="rescue-panel" id="rescuePanel" aria-hidden="true" aria-label="Rescue Plan AI">
     <div class="rescue-header">
       <div>
@@ -188,7 +298,7 @@
 
     <div class="rescue-body">
       <label for="rescueReason">What changed?</label>
-      <textarea id="rescueReason" rows="3" placeholder="Example: Football ended late, I am tired, and homework is pending..."></textarea>
+      <textarea id="rescueReason" rows="3" placeholder="Example: Practice ended late, I am tired, and homework is pending..."></textarea>
 
       <div class="rescue-field">
         <label>How much time do you have?</label>
@@ -207,9 +317,9 @@
       </div>
 
       <div class="rescue-field">
-        <label>Are Vedantu classes running?</label>
-        <div class="rescue-options" id="classStatusOptions" role="group" aria-label="Vedantu class status">
-          <button type="button" data-status="normal" class="active">Classes normal</button>
+        <label>Are your regular classes running?</label>
+        <div class="rescue-options" id="classStatusOptions" role="group" aria-label="Class status">
+        <button type="button" data-status="normal" class="active">Classes on schedule</button>
           <button type="button" data-status="canceled">Class canceled</button>
           <button type="button" data-status="leave">Holiday / class leave</button>
         </div>
@@ -219,7 +329,7 @@
         <label>What matters most now?</label>
         <div class="rescue-options priority-options" id="priorityOptions" role="group" aria-label="Priority">
           <button type="button" data-priority="school" class="active">School work</button>
-          <button type="button" data-priority="jee">JEE</button>
+          <button type="button" data-priority="jee">Class / exam prep</button>
           <button type="button" data-priority="revision">Revision</button>
           <button type="button" data-priority="extra">Use extra time</button>
           <button type="button" data-priority="health">Health & rest</button>
@@ -237,7 +347,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js?v=202611051906"></script>
-  <script src="weekend-planner.js?v=202611051906"></script>
+  <script src="firebase-config.js?v=202612090611"></script>
+  <script src="weekend-planner.js?v=202612090611"></script>
 </body>
 </html>
