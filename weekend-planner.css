@@ -152,22 +152,15 @@ body.theme-christmas .hero-copy h1::before,
 body.theme-christmas .schedule-heading h2::before {
   content: "";
   position: absolute;
-  inset: -.2em -.16em;
-  z-index: -1;
+  inset: -.1em -.2em;
+  z-index: 1;
   pointer-events: none;
-  border: 1px solid rgba(243,202,112,.16);
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at 8% 0%, #ff697d 0 2px, transparent 5px),
-    radial-gradient(circle at 31% 0%, #f3ca70 0 2px, transparent 5px),
-    radial-gradient(circle at 58% 0%, #73d6a4 0 2px, transparent 5px),
-    radial-gradient(circle at 87% 0%, #ff697d 0 2px, transparent 5px),
-    radial-gradient(circle at 8% 100%, #73d6a4 0 2px, transparent 5px),
-    radial-gradient(circle at 36% 100%, #ff697d 0 2px, transparent 5px),
-    radial-gradient(circle at 64% 100%, #f3ca70 0 2px, transparent 5px),
-    radial-gradient(circle at 92% 100%, #73d6a4 0 2px, transparent 5px);
-  filter: drop-shadow(0 0 8px rgba(243,202,112,.18));
-  animation: christmasLights 3.2s ease-in-out infinite alternate;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 200' preserveAspectRatio='none'%3E%3Cpath d='M18 45 C50 2 110 4 120 37 C130 65 85 75 78 52 C72 31 130 23 165 51 C205 82 245 92 260 54 C275 16 330 10 355 42 C380 74 420 75 445 43 C470 12 535 17 582 52 C545 85 515 110 478 104 C440 98 442 68 470 62 C500 56 520 84 494 115 C462 154 420 173 388 147 C350 115 374 92 401 98 C430 104 432 132 400 151 C365 172 322 168 296 143 C270 117 244 112 225 145 C208 174 165 183 134 156 C98 125 64 105 27 142' fill='none' stroke='%23f3ca70' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='18' cy='45' r='4' fill='%23ff697d'/%3E%3Ccircle cx='78' cy='52' r='3.5' fill='%2373d6a4'/%3E%3Ccircle cx='165' cy='51' r='4' fill='%23fff4d6'/%3E%3Ccircle cx='260' cy='54' r='3.5' fill='%23ff697d'/%3E%3Ccircle cx='355' cy='42' r='4' fill='%23f3ca70'/%3E%3Ccircle cx='445' cy='43' r='3.5' fill='%2373d6a4'/%3E%3Ccircle cx='535' cy='17' r='4' fill='%23ff697d'/%3E%3Ccircle cx='478' cy='104' r='3.5' fill='%23fff4d6'/%3E%3Ccircle cx='494' cy='115' r='4' fill='%23f3ca70'/%3E%3Ccircle cx='400' cy='151' r='3.5' fill='%2373d6a4'/%3E%3Ccircle cx='296' cy='143' r='4' fill='%23ff697d'/%3E%3Ccircle cx='225' cy='145' r='3.5' fill='%23fff4d6'/%3E%3Ccircle cx='134' cy='156' r='4' fill='%23f3ca70'/%3E%3Ccircle cx='27' cy='142' r='3.5' fill='%2373d6a4'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  opacity: .88;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 7px rgba(243,202,112,.72));
+  animation: christmasLights 2.4s ease-in-out infinite alternate;
 }
 body.theme-christmas .cursor {
   width: 22px;
@@ -305,10 +298,12 @@ button, a { cursor: none; }
   position: fixed; left: 0; top: 0; width: 18px; height: 18px;
   border: 2px solid var(--cream); border-radius: 50%; z-index: 300;
   pointer-events: none; transform: translate3d(-50%, -50%, 0); will-change: transform;
-  transition: width .25s, height .25s, background .25s;
+  opacity: 0;
+  transition: opacity .12s, width .25s, height .25s, background .25s;
   background: rgba(255,255,255,.12);
   box-shadow: 0 0 0 1px rgba(9,11,22,.72), 0 0 18px rgba(238,234,221,.38);
 }
+.cursor.ready { opacity: 1; }
 .cursor::after {
   content: "";
   position: absolute;
