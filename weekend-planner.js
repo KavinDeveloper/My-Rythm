@@ -135,7 +135,6 @@ const scheduleRules = {
   }
 };
 
-const cursor = document.querySelector(".cursor");
 const timeline = document.querySelector("#timeline");
 const dayTabs = [...document.querySelectorAll(".day-tab")];
 const dayLabel = document.querySelector("#dayLabel");
@@ -653,60 +652,6 @@ document.querySelector("#previousWeek")?.addEventListener("click", () => {
 document.querySelector("#nextWeek")?.addEventListener("click", () => {
   calendarWeekStart.setDate(calendarWeekStart.getDate() + 7);
   renderCalendar();
-});
-
-let cursorX = 0;
-let cursorY = 0;
-let cursorTargetX = 0;
-let cursorTargetY = 0;
-let cursorFramePending = false;
-let cursorPositioned = false;
-const cursorEasing = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0.42;
-
-function animateCursor() {
-  const deltaX = cursorTargetX - cursorX;
-  const deltaY = cursorTargetY - cursorY;
-  cursorX += deltaX * cursorEasing;
-  cursorY += deltaY * cursorEasing;
-  cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
-
-  if (Math.abs(deltaX) < 0.4 && Math.abs(deltaY) < 0.4) {
-    cursorX = cursorTargetX;
-    cursorY = cursorTargetY;
-    cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
-    cursorFramePending = false;
-    return;
-  }
-  requestAnimationFrame(animateCursor);
-}
-
-window.addEventListener("pointermove", (event) => {
-  if (event.pointerType !== "mouse") return;
-
-  cursorTargetX = event.clientX;
-  cursorTargetY = event.clientY;
-  cursor.classList.add("ready");
-  if (!cursorPositioned) {
-    cursorX = cursorTargetX;
-    cursorY = cursorTargetY;
-    cursorPositioned = true;
-    cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
-    return;
-  }
-  if (cursorFramePending) return;
-
-  cursorFramePending = true;
-  requestAnimationFrame(animateCursor);
-}, { passive: true });
-function hideCursor() {
-  cursor.classList.remove("ready");
-  cursorPositioned = false;
-}
-document.addEventListener("mouseleave", hideCursor);
-window.addEventListener("blur", hideCursor);
-document.querySelectorAll("a, button").forEach((element) => {
-  element.addEventListener("mouseenter", () => cursor.classList.add("active"));
-  element.addEventListener("mouseleave", () => cursor.classList.remove("active"));
 });
 
 const holidayEgg = document.querySelector("#holidayEgg");
