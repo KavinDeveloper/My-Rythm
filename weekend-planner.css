@@ -160,7 +160,14 @@ body.theme-christmas .schedule-heading h2::before {
   opacity: .88;
   mix-blend-mode: screen;
   filter: drop-shadow(0 0 7px rgba(243,202,112,.72));
-  animation: christmasLights 2.4s ease-in-out infinite alternate;
+  animation: christmasLights 2.8s steps(1, end) infinite;
+}
+body.theme-christmas .welcome-content h1::before { animation-delay: -.2s; }
+body.theme-christmas .hero-copy h1::before { animation-delay: -1s; }
+body.theme-christmas .schedule-heading h2::before { animation-delay: -1.7s; }
+body.theme-christmas::before,
+body.theme-christmas .welcome-screen::before {
+  animation: christmasLights 3.2s steps(1, end) infinite;
 }
 body.theme-christmas .cursor {
   width: 22px;
@@ -181,8 +188,6 @@ body.theme-christmas .cursor::after {
   box-shadow: 0 0 10px rgba(255,255,255,.65);
 }
 body.theme-christmas .cursor.active {
-  width: 34px;
-  height: 34px;
   border-color: var(--gold);
   background: rgba(243,202,112,.12);
   box-shadow: 0 0 0 3px rgba(243,202,112,.08), 0 0 20px rgba(243,202,112,.55);
@@ -244,8 +249,8 @@ body.theme-christmas .holiday-egg-hint { display: block; }
 .holiday-film-grid p { margin: 9px 0 0; color: rgba(238,234,221,.76); font-size: 11px; line-height: 1.55; }
 .holiday-egg-footnote { margin: 18px 0 0; color: rgba(238,234,221,.42); font: 8px "DM Mono", monospace; text-align: center; }
 @keyframes christmasLights {
-  from { opacity: .78; }
-  to { opacity: 1; }
+  0%, 38%, 100% { opacity: .12; }
+  40%, 82% { opacity: 1; }
 }
 @keyframes christmasSnow {
   from { transform: translate3d(-12px, -120px, 0); }
@@ -317,8 +322,6 @@ button, a { cursor: none; }
   box-shadow: 0 0 8px var(--pink);
 }
 .cursor.active {
-  width: 52px;
-  height: 52px;
   border-color: var(--pink);
   background: rgba(255,159,195,.08);
   box-shadow: 0 0 0 1px rgba(9,11,22,.72), 0 0 24px rgba(255,159,195,.38);
