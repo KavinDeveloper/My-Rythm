@@ -159,7 +159,43 @@ const dailyQuotes = [
   { text: "Discipline is choosing between what you want now and what you want most.", author: "Abraham Lincoln" },
   { text: "Start where you are. Use what you have. Do what you can.", author: "Arthur Ashe" },
   { text: "Difficult roads often lead to beautiful destinations.", author: "Unknown" },
-  { text: "Consistency is what transforms average into excellence.", author: "Unknown" }
+  { text: "Consistency is what transforms average into excellence.", author: "Unknown" },
+  { text: "Today's small effort is tomorrow's quiet confidence.", author: "My Rhythm" },
+  { text: "Your pace can be steady without being spectacular.", author: "My Rhythm" },
+  { text: "One honest focus block can change the shape of a day.", author: "My Rhythm" },
+  { text: "Rest belongs in the plan, not just at the finish line.", author: "My Rhythm" },
+  { text: "Start with the page in front of you, not the whole mountain.", author: "My Rhythm" },
+  { text: "Progress counts even when nobody else can see it.", author: "My Rhythm" },
+  { text: "Choose one thing your future self will thank you for.", author: "My Rhythm" },
+  { text: "A difficult chapter is a moment, not your whole story.", author: "My Rhythm" },
+  { text: "A wrong answer can point to exactly what to learn next.", author: "My Rhythm" },
+  { text: "Small routines make room for big ambitions.", author: "My Rhythm" },
+  { text: "Focus on the next step; the path appears as you go.", author: "My Rhythm" },
+  { text: "You can reset your day without throwing it away.", author: "My Rhythm" },
+  { text: "A good plan leaves enough room to breathe.", author: "My Rhythm" },
+  { text: "Showing up again is a kind of strength.", author: "My Rhythm" },
+  { text: "A timely break protects the effort you have already made.", author: "My Rhythm" },
+  { text: "Curiosity turns confusion into a place to begin.", author: "My Rhythm" },
+  { text: "Do the useful thing before chasing the perfect thing.", author: "My Rhythm" },
+  { text: "One page, one problem, one breath at a time.", author: "My Rhythm" },
+  { text: "Measure effort by care, not only by hours.", author: "My Rhythm" },
+  { text: "Prepare gently today; give tomorrow a softer start.", author: "My Rhythm" },
+  { text: "Your worth is bigger than a score or a checklist.", author: "My Rhythm" },
+  { text: "Try again with a calmer plan and a clearer first step.", author: "My Rhythm" },
+  { text: "Even slow progress is still carrying you forward.", author: "My Rhythm" },
+  { text: "Make today's promise small enough to keep.", author: "My Rhythm" },
+  { text: "Learning grows through attempts, not instant answers.", author: "My Rhythm" },
+  { text: "You do not have to feel ready to begin.", author: "My Rhythm" },
+  { text: "Protecting your sleep is part of your preparation.", author: "My Rhythm" },
+  { text: "An unfinished task is information, not a verdict.", author: "My Rhythm" },
+  { text: "Use your energy wisely, and save some for yourself.", author: "My Rhythm" },
+  { text: "Take pride in the work you choose to return to.", author: "My Rhythm" },
+  { text: "Every focused minute is a vote for your future.", author: "My Rhythm" },
+  { text: "Take a real break before you feel you need to escape.", author: "My Rhythm" },
+  { text: "A setback can change your route, not your destination.", author: "My Rhythm" },
+  { text: "Let today be useful, not flawless.", author: "My Rhythm" },
+  { text: "Asking for help early is part of being brave.", author: "My Rhythm" },
+  { text: "Finish today with one clear idea for what comes next.", author: "My Rhythm" }
 ];
 
 function localDateKey(date = new Date()) {
@@ -171,9 +207,9 @@ function dateFromParts(year, month, day) {
 }
 
 const eventThemes = [
-  { id: "new-year", name: "New Year", start: [2026, 12, 29], end: [2027, 1, 3], colors: ["#fff4b8", "#9a82ff", "#ff9fc3", "#a6d8c7", "#ffffff"], root: 174.61, notes: [1, 1.125, 1.25, 1.3333, 1.5], confettiShape: "spark" },
+  { id: "new-year", name: "New Year", start: [2026, 12, 26], end: [2027, 1, 3], colors: ["#fff4b8", "#9a82ff", "#ff9fc3", "#a6d8c7", "#ffffff"], root: 174.61, notes: [1, 1.125, 1.25, 1.3333, 1.5], confettiShape: "spark" },
   { id: "diwali", name: "Diwali", start: [2026, 10, 31], end: [2026, 11, 10], colors: ["#ffd700", "#ff8c42", "#ff5c7a", "#fff3b0", "#a6d8c7"], root: 196, notes: [1, 1.2, 1.25, 1.5, 1.6667], confettiShape: "spark" },
-  { id: "christmas", name: "Christmas", start: [2026, 12, 9], end: [2027, 1, 1], colors: ["#ff697d", "#73d6a4", "#fff4d6", "#f3ca70", "#ffffff"], root: 261.63, notes: [1, 1.125, 1.25, 1.3333, 1.5], confettiShape: "paper" },
+  { id: "christmas", name: "Christmas", start: [2026, 12, 9], end: [2026, 12, 25], colors: ["#ff697d", "#73d6a4", "#fff4d6", "#f3ca70", "#ffffff"], root: 261.63, notes: [1, 1.125, 1.25, 1.3333, 1.5], confettiShape: "paper" },
   { id: "halloween", name: "Halloween", start: [2026, 10, 25], end: [2026, 10, 31], colors: ["#ff9d3d", "#a77cff", "#fff0b8", "#ff6b6b", "#20222f"], root: 146.83, notes: [1, 1.1892, 1.4142, 1.5874, 1.6818], confettiShape: "bat" },
   { id: "holi", name: "Holi", start: [2027, 3, 1], end: [2027, 3, 5], colors: ["#ff9fc3", "#9a82ff", "#a6d8c7", "#e5ca7a", "#70c8ff"], root: 220, notes: [1, 1.125, 1.3333, 1.5, 2], confettiShape: "powder" },
   { id: "republic-day", name: "Republic Day", start: [2027, 1, 24], end: [2027, 1, 26], colors: ["#ff9933", "#ffffff", "#138808", "#9a82ff", "#e5ca7a"], root: 174.61, notes: [1, 1.25, 1.3333, 1.5, 1.875], confettiShape: "paper" },
@@ -206,14 +242,104 @@ function applyEventTheme() {
 
 applyEventTheme();
 
-function quoteIndexForToday() {
-  const dateKey = localDateKey();
+const dailyQuoteStorageKey = "my-rhythm-daily-quote-cycle";
+const legacyDailyQuoteCount = 15;
+
+function dateHash(date) {
+  const dateKey = localDateKey(date);
   let hash = 0;
   for (let index = 0; index < dateKey.length; index += 1) {
     hash = ((hash << 5) - hash) + dateKey.charCodeAt(index);
     hash |= 0;
   }
-  return Math.abs(hash) % dailyQuotes.length;
+  return Math.abs(hash);
+}
+
+function legacyQuoteIndex(date) {
+  return dateHash(date) % legacyDailyQuoteCount;
+}
+
+function shuffleQuoteIndexes(indexes) {
+  for (let index = indexes.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [indexes[index], indexes[swapIndex]] = [indexes[swapIndex], indexes[index]];
+  }
+  return indexes;
+}
+
+function readDailyQuoteState() {
+  const stored = localStorage.getItem(dailyQuoteStorageKey);
+  if (!stored) return null;
+
+  const [date, indexText, remainingText, countText, ...extraParts] = stored.split("|");
+  if (
+    extraParts.length ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(date || "") ||
+    !/^\d+$/.test(indexText || "") ||
+    !/^\d+$/.test(countText || "") ||
+    typeof remainingText !== "string"
+  ) return null;
+
+  const index = Number(indexText);
+  const quoteCount = Number(countText);
+  const remaining = remainingText
+    ? remainingText.split(",").map((value) => /^\d+$/.test(value) ? Number(value) : -1)
+    : [];
+  if (
+    index >= dailyQuotes.length ||
+    quoteCount < 1 ||
+    quoteCount > dailyQuotes.length ||
+    remaining.some((value) => value < 0 || value >= dailyQuotes.length || value === index) ||
+    new Set(remaining).size !== remaining.length
+  ) return null;
+  return { date, index, remaining, quoteCount };
+}
+
+function saveDailyQuoteState(date, index, remaining) {
+  localStorage.setItem(dailyQuoteStorageKey, `${date}|${index}|${remaining.join(",")}|${dailyQuotes.length}`);
+}
+
+function quoteIndexForToday() {
+  const today = localDateKey();
+  const savedState = readDailyQuoteState();
+  if (savedState?.date === today) return savedState.index;
+
+  let index;
+  let remaining;
+  if (savedState) {
+    remaining = [...savedState.remaining];
+    const trackedIndexes = new Set([savedState.index, ...remaining]);
+    for (let quoteIndex = savedState.quoteCount; quoteIndex < dailyQuotes.length; quoteIndex += 1) {
+      if (!trackedIndexes.has(quoteIndex)) remaining.push(quoteIndex);
+    }
+    if (!remaining.length) {
+      remaining = shuffleQuoteIndexes(dailyQuotes.map((_, quoteIndex) => quoteIndex));
+      if (remaining.length > 1 && remaining[0] === savedState.index) {
+        [remaining[0], remaining[1]] = [remaining[1], remaining[0]];
+      }
+    } else {
+      shuffleQuoteIndexes(remaining);
+    }
+    index = remaining.shift();
+  } else {
+    const previousDate = new Date();
+    previousDate.setDate(previousDate.getDate() - 1);
+    const previousIndex = legacyQuoteIndex(previousDate);
+    const legacyIndex = legacyQuoteIndex(new Date());
+    const indexes = dailyQuotes.map((_, quoteIndex) => quoteIndex);
+
+    if (legacyIndex !== previousIndex) {
+      index = legacyIndex;
+      remaining = indexes.filter((quoteIndex) => quoteIndex !== previousIndex && quoteIndex !== index);
+    } else {
+      remaining = shuffleQuoteIndexes(indexes.filter((quoteIndex) => quoteIndex !== previousIndex));
+      index = remaining.shift();
+    }
+    shuffleQuoteIndexes(remaining);
+  }
+
+  saveDailyQuoteState(today, index, remaining);
+  return index;
 }
 
 function showDailyQuote() {
@@ -224,7 +350,7 @@ function showDailyQuote() {
 
 function enterRhythm() {
   const welcome = document.querySelector("#welcomeScreen");
-  if (!welcome || welcome.classList.contains("leaving")) return;
+  if (!welcome || !activeProfile?.onboardingComplete || welcome.classList.contains("leaving")) return;
   welcome.classList.add("leaving");
   welcome.setAttribute("aria-hidden", "true");
   document.body.classList.remove("welcome-lock");
@@ -240,9 +366,18 @@ function showPersonalWelcome() {
 }
 
 showDailyQuote();
-const now = new Date();
-const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-window.setTimeout(showDailyQuote, midnight.getTime() - now.getTime() + 250);
+function scheduleDailyRefresh() {
+  const now = new Date();
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  window.setTimeout(() => {
+    showDailyQuote();
+    applyEventTheme();
+    selectCalendarDay(selectedCalendarDate);
+    if (activeEventTheme?.id !== "christmas" && holidayEgg.classList.contains("open")) closeHolidayEgg();
+    scheduleDailyRefresh();
+  }, midnight.getTime() - now.getTime() + 250);
+}
+scheduleDailyRefresh();
 document.body.classList.add("welcome-lock");
 document.querySelector("#welcomeEnter")?.addEventListener("click", enterRhythm);
 window.addEventListener("wheel", (event) => {
@@ -674,6 +809,7 @@ function setActiveProfile(profile, profileSchedules) {
   activeSchedules = profileSchedules || createGuestSchedules();
   const displayName = profile?.displayName || "";
   document.querySelector("#welcomeName").textContent = displayName ? `${displayName}.` : "your rhythm.";
+  document.querySelector("#welcomeEnter").hidden = !profile?.onboardingComplete;
   document.querySelector("#accountName").textContent = displayName || (rhythmUser ? rhythmUser.email?.split("@")[0] || "Account" : "Sign in");
   document.querySelectorAll(".day-tab[data-day='saturday-school-half'], .day-tab[data-day='saturday-school-full']").forEach((tab) => {
     tab.classList.toggle("onboarding-tab-hidden", !profile?.legacyAccount);

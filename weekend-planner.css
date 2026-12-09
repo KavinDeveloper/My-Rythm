@@ -403,6 +403,7 @@ button, a { cursor: none; }
   letter-spacing: .14em;
   text-transform: uppercase;
 }
+.welcome-enter[hidden] { display: none; }
 .welcome-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .welcome-account {
   min-height: 42px;
